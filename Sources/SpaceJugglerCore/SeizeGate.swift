@@ -12,7 +12,8 @@ import SpaceMouseKit
 /// - **quiet**: the last axis picture since the open was all zeros, or none came at all (a cap in its middle reports
 ///   zeros once and then nothing), no button is held, and no axis or button report came for `quiet`;
 /// - **rested**: a worn cap that never reports zeros (ADR-0010) has stayed where `CapRest` takes its rest – within
-///   `CapRest.wobble` for `CapRest.settle`, within `CapRest.reach` – and no button is held.
+///   `CapRest.wobble` for `CapRest.settle` within `CapRest.reach`, or for `CapRest.farSettle` within
+///   `CapRest.farReach` (ADR-0018) – and no button is held.
 ///
 /// A cap a hand holds is neither: it is not seized until the hand lets go.
 struct SeizeGate: Sendable, Equatable {

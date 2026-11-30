@@ -1,6 +1,7 @@
 # ADR-0010: A cap that stays off its centre rests there
 
-- Status: accepted (Tim, 2026-10-25)
+- Status: superseded in part by ADR-0018 (a cap resting farther out rests there too, after longer)
+- Accepted: Tim, 2026-10-25
 - Date: 2026-10-25
 - Related: ADR-0001, ADR-0003, ADR-0004; Kugelblitz ADR-0485 (a cap held when a flight begins does not stop it)
 

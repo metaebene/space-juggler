@@ -36,15 +36,17 @@ struct SeizeGateTests {
         // Reproduced on 2026-11-14: the cap held tilted while an app takes the SpaceMouse. Seized at once, macOS kept
         // moving the pointer after the cap was let go; now the device waits until macOS has seen the zeros.
         var gate = SeizeGate(openedAt: 0)
-        #expect(report(&gate, { _ in tilted }, from: 0, for: 5) == nil, "far out: a hand, never a rest")
+        #expect(report(&gate, { _ in tilted }, from: 0, for: CapRest.farSettle - 0.05) == nil, "far out: a hand")
+        // A hand far out wobbles: never a rest, however long (ADR-0018).
+        #expect(report(&gate, { SpaceMouseAxes(y: -65 - $0 % 10, rx: -60) }, from: 5, for: 10) == nil)
         // A hand holds still near the centre but wobbles more than a resting cap.
-        #expect(report(&gate, { SpaceMouseAxes(y: -20 - $0 % 10) }, from: 5, for: 5) == nil)
-        #expect(gate.nextCheck(after: 11) == 11 + SeizeGate.quiet, "off zero: looked at again a quiet later")
-        gate.axes(.zero, at: 10)
-        #expect(gate.ready(at: 10) == nil)
-        #expect(gate.ready(at: 10.1) == nil)
-        #expect(gate.nextCheck(after: 10.1) == 10 + SeizeGate.quiet)
-        #expect(gate.ready(at: 10 + SeizeGate.quiet) == .quiet)
+        #expect(report(&gate, { SpaceMouseAxes(y: -20 - $0 % 10) }, from: 15, for: 5) == nil)
+        #expect(gate.nextCheck(after: 21) == 21 + SeizeGate.quiet, "off zero: looked at again a quiet later")
+        gate.axes(.zero, at: 20)
+        #expect(gate.ready(at: 20) == nil)
+        #expect(gate.ready(at: 20.1) == nil)
+        #expect(gate.nextCheck(after: 20.1) == 20 + SeizeGate.quiet)
+        #expect(gate.ready(at: 20 + SeizeGate.quiet) == .quiet)
     }
 
     @Test func aCapPassingThroughZeroIsNoRest() {
@@ -61,6 +63,14 @@ struct SeizeGateTests {
         let off = SpaceMouseAxes(y: 32, rz: -30)
         #expect(report(&gate, { _ in off }, from: 0, for: CapRest.settle - 0.05) == nil)
         #expect(report(&gate, { _ in off }, from: CapRest.settle - 0.034, for: 0.1) == .rested)
+    }
+
+    @Test func aCapRestingFarOffItsCentreIsSeizedLater() {
+        // ADR-0018: a SpaceNavigator untouched, measured 2026-11-30, beyond `reach` but perfectly still.
+        var gate = SeizeGate(openedAt: 0)
+        let off = SpaceMouseAxes(x: 65, y: 29, z: -86, rx: -15, ry: 28)
+        #expect(report(&gate, { _ in off }, from: 0, for: CapRest.farSettle - 0.05) == nil)
+        #expect(report(&gate, { _ in off }, from: CapRest.farSettle - 0.034, for: 0.1) == .rested)
     }
 
     @Test func aHeldButtonWaitsForItsRelease() {
