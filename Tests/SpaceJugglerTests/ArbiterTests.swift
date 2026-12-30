@@ -111,9 +111,25 @@ struct IdentityTests {
                                             product: 0xC63A, location: 1)) == "bt:ac:fa:e4:00:11:22")
         #expect(Devices.identity(of: device(transport: "USB", vendor: 0x046D, product: 0xC626, location: 0x0211_0000))
             == "port:046d:c626@02110000")
+        #expect(Devices.identity(of: device(transport: "Bluetooth Low Energy", address: "AC-FA-E4-00-11-22", vendor: 0x256F,
+                                            product: 0xC63A, location: 1)) == "bt:ac:fa:e4:00:11:22")
         // A Bluetooth device without an address falls back to the port form.
         #expect(Devices.identity(of: device(transport: "Bluetooth", address: "", vendor: 0x256F, product: 0xC63A, location: 7))
             == "port:256f:c63a@00000007")
+    }
+}
+
+struct TransportTests {
+    /// macOS calls the SpaceMouse Wireless's transport "Bluetooth Low Energy" (seen on 27.3.1); its LED lights only on
+    /// the cable.
+    @Test(arguments: [("Bluetooth", true), ("Bluetooth Low Energy", true), ("bluetooth low energy", true),
+                      ("USB", false), ("usb", false)])
+    func bluetoothIsToldFromTheCable(transport: String, bluetooth: Bool) {
+        let wireless = SpaceMouseDevice(id: "serial:Z1", vendorID: 0x256F, productID: 0xC63A, name: "SpaceMouse Wireless",
+                                        transport: transport, hasLED: true)
+        #expect(wireless.isBluetooth == bluetooth)
+        #expect(wireless.isUSB == !bluetooth)
+        #expect(wireless.canLightLED == !bluetooth)
     }
 }
 

@@ -5,7 +5,7 @@ import Foundation
 public enum SpaceJuggler {
     /// Version of the broker built from this package. A running broker hands over only to a higher one; a client
     /// that meets a lower one starts its own. Raise it with every release of the package.
-    public static let version = 19
+    public static let version = 20
     /// Raised with every change of the messages that an older peer cannot read.
     public static let protocolVersion = 2
     public static let bundleIdentifier = "me.metaebene.SpaceJuggler"
@@ -62,7 +62,8 @@ public struct SpaceMouseDevice: Codable, Sendable, Equatable, Identifiable {
     public var vendorID: Int
     public var productID: Int
     public var name: String
-    /// "USB" or "Bluetooth", as IOKit says.
+    /// As IOKit says: "USB", "Bluetooth" or "Bluetooth Low Energy" (the SpaceMouse Wireless on macOS 27.3.1). Ask `isUSB`
+    /// and `isBluetooth`, never compare the text.
     public var transport: String
     public var serialNumber: String?
     /// Over Bluetooth: the address bluetoothd publishes (`DeviceAddress`), as IOKit gives it.
@@ -116,11 +117,12 @@ public struct SpaceMouseDevice: Codable, Sendable, Equatable, Identifiable {
 
     /// The catalog's entry; nil for a model the catalog lacks (`buttons`, `hasLED` tell about it).
     public var model: SpaceMouseModel? { SpaceMouseModel.matching(vendorID: vendorID, productID: productID) }
-    /// IOKit's names of the transports.
+    /// IOKit's names of the transports; Bluetooth's may have more after it (`isBluetooth`).
     public static let usbTransport = "USB"
     public static let bluetoothTransport = "Bluetooth"
     public var isUSB: Bool { transport.caseInsensitiveCompare(Self.usbTransport) == .orderedSame }
-    public var isBluetooth: Bool { transport.caseInsensitiveCompare(Self.bluetoothTransport) == .orderedSame }
+    /// Over Bluetooth, whichever kind IOKit names ("Bluetooth", "Bluetooth Low Energy").
+    public var isBluetooth: Bool { transport.range(of: Self.bluetoothTransport, options: .caseInsensitive) != nil }
 
     /// The two buttons a program uses that only knows two: left and right where the device has them, else MENU and
     /// FIT, else keys 1 and 2 (`SpaceMouseButtons.twoButtons(of:)`).
